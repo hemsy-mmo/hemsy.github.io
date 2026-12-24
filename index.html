@@ -1,15 +1,84 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meu site</title>
-  <style>
-    body { font-family: sans-serif; max-width: 700px; margin: 40px auto; padding: 0 16px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Builds de Ragnarok Online</title>
+<style>
+  :root { --fundo:#eef2f8; --caixa:#fff; --texto:#1d2740; --suave:#5a6785; --azul:#2f55a4; --ouro:#a87912; --linha:#c5d0e6; color-scheme:light; }
+  @media (prefers-color-scheme:dark) {
+    :root { --fundo:#141b2e; --caixa:#1d2742; --texto:#e8edf8; --suave:#a5b0cc; --azul:#8aacf5; --ouro:#e2b84c; --linha:#364566; color-scheme:dark; }
+  }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:16px/1.55 Verdana, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:24px 16px; }
+  h1, h2 { font-family:Georgia, serif; color:var(--azul); }
+  nav { display:flex; flex-wrap:wrap; gap:8px; }
+  button { font:inherit; padding:8px 14px; border:1px solid var(--linha); border-radius:4px; background:var(--caixa); color:var(--texto); cursor:pointer; }
+  button[aria-pressed="true"] { border-color:var(--ouro); box-shadow:inset 0 -3px var(--ouro); }
+  ol { list-style:none; padding:0; }
+  li { border-left:3px solid var(--ouro); background:var(--caixa); padding:12px 16px; margin-bottom:12px; }
+  li h3 { margin:0 0 6px; font-size:1rem; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:0; }
+  dt { color:var(--suave); }
+  dd { margin:0; }
+</style>
 </head>
 <body>
-  <h1>Meu primeiro site</h1>
-  <p>Funcionou!</p>
+<main>
+  <h1>Builds de Ragnarok Online</h1>
+  <p>Escolha uma build e siga a progressão de itens.</p>
+  <nav id="menu" aria-label="Builds"></nav>
+  <h2 id="nome"></h2>
+  <p id="resumo"></p>
+  <ol id="etapas"></ol>
+</main>
+
+<script>
+// EDITE SÓ ESTA PARTE: cada bloco { } é uma build
+const builds = [
+  {
+    nome: "Cavaleiro Rúnico",
+    resumo: "Descreva aqui o estilo da build, atributos e habilidades.",
+    etapas: [
+      { fase: "Início",        itens: { Arma: "a definir", Armadura: "a definir", Acessórios: "a definir", Cartas: "a definir" } },
+      { fase: "Intermediário", itens: { Arma: "a definir", Armadura: "a definir", Acessórios: "a definir", Cartas: "a definir" } },
+      { fase: "Avançado",      itens: { Arma: "a definir", Armadura: "a definir", Acessórios: "a definir", Cartas: "a definir" } }
+    ]
+  },
+  {
+    nome: "Cavaleiro Draconiano",
+    resumo: "Descreva aqui o estilo da build, atributos e habilidades.",
+    etapas: [
+      { fase: "Início",        itens: { Arma: "a definir", Armadura: "a definir" } },
+      { fase: "Avançado",      itens: { Arma: "a definir", Armadura: "a definir" } }
+    ]
+  }
+];
+
+const $ = id => document.getElementById(id);
+function criar(tag, texto) {
+  const el = document.createElement(tag);
+  if (texto) el.textContent = texto;
+  return el;
+}
+function mostrar(i) {
+  const b = builds[i];
+  $("nome").textContent = b.nome;
+  $("resumo").textContent = b.resumo;
+  $("etapas").replaceChildren(...b.etapas.map(e => {
+    const li = criar("li"), dl = criar("dl");
+    for (const [parte, item] of Object.entries(e.itens)) dl.append(criar("dt", parte), criar("dd", item));
+    li.append(criar("h3", e.fase), dl);
+    return li;
+  }));
+  [...$("menu").children].forEach((bt, n) => bt.setAttribute("aria-pressed", n === i));
+}
+builds.forEach((b, i) => {
+  const bt = criar("button", b.nome);
+  bt.onclick = () => mostrar(i);
+  $("menu").append(bt);
+});
+mostrar(0);
+</script>
 </body>
 </html>
