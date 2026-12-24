@@ -37,6 +37,26 @@ details p{margin:6px 0;font-size:.95rem}
 .desc{white-space:pre-line;color:var(--mut)}
 footer{max-width:1100px;margin:auto;padding:24px 16px;color:var(--mut)}
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}nav{position:static}}
+
+/* visual */
+body{background:radial-gradient(900px 420px at 50% 0,color-mix(in srgb,var(--red) 16%,transparent),transparent),var(--bg)}
+header{background:linear-gradient(135deg,#171b33,#4a1630 60%,#8a2339);color:#fff;border-bottom:5px solid #d9ab45;padding:52px 16px 30px}
+header h1{font-size:clamp(2.4rem,8vw,4.4rem);color:#f4cf73;text-shadow:0 3px 0 #0008}
+header p{font-size:1.2rem;color:#f3e9ee}
+header::before{content:"⚔";display:block;font-size:2.4rem;color:#f4cf73}
+.tabs button{background:#ffffff14;color:#fff;border-color:#f4cf7380;border-radius:30px;padding:9px 22px}
+.tabs button[aria-pressed=true]{background:#f4cf73;color:#24152a;box-shadow:none}
+nav{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 22px 22px;margin-bottom:22px;box-shadow:0 10px 26px #0000001f;scroll-margin-top:12px}
+h2{font-size:1.8rem;color:var(--red);border-bottom:2px solid var(--gold);padding-bottom:6px}
+section h3{font-size:1.15rem}
+#main{counter-reset:fase}
+.fase{position:relative;counter-increment:fase;margin-left:16px;padding-left:30px}
+.fase::before{content:counter(fase);position:absolute;left:-18px;top:0;width:33px;height:33px;border-radius:50%;background:var(--red);color:var(--card);display:grid;place-items:center;font-weight:700;border:3px solid var(--gold)}
+.fase h3{padding-top:4px}
+details,.chips span{background:var(--bg)}
+details{border-left:4px solid var(--gold)}
+summary img{width:36px;height:36px;object-fit:contain;image-rendering:pixelated}
 </style>
 </head>
 <body>
@@ -78,18 +98,25 @@ function buscar(tipo, id) {
   return pedidos[chave];
 }
 function cartao([id, nota], tipo = "item") {
-  const box = el("details"), t = el("summary", "Carregando " + id + "…");
+  const box = el("details"), t = el("summary", id ? nota || "Item " + id : nota);
   box.append(t);
+  if (!id) { box.append(el("p", "Sem código cadastrado.", "desc")); return box; }
   if (nota) box.append(el("p", nota));
-  buscar(tipo, id).then(d => {
-    const img = el("img");
-    img.src = d.imagem; img.alt = "";
-    t.replaceChildren(img, d.nome);
-    const link = el("a", "Ver no Divine Pride");
-    link.href = `https://www.divine-pride.net/database/${tipo}/${id}`;
-    link.target = "_blank"; link.rel = "noopener";
-    box.append(el("p", (d.descricao || "").replace(/\^[0-9a-f]{6}/gi, ""), "desc"), link);
-  }).catch(() => t.textContent = "Não carregou: código " + id);
+  // Só consulta o Divine Pride quando o item aparece na tela
+  const olho = new IntersectionObserver(vistos => {
+    if (!vistos[0].isIntersecting) return;
+    olho.disconnect();
+    buscar(tipo, id).then(d => {
+      const img = el("img");
+      img.src = d.imagem; img.alt = "";
+      t.replaceChildren(img, d.nome);
+      const link = el("a", "Ver no Divine Pride");
+      link.href = `https://www.divine-pride.net/database/${tipo}/${id}`;
+      link.target = "_blank"; link.rel = "noopener";
+      box.append(el("p", (d.descricao || "").replace(/\^[0-9a-f]{6}/gi, ""), "desc"), link);
+    }).catch(() => t.append(" (não carregou)"));
+  });
+  olho.observe(box);
   return box;
 }
 function lista(itens, tipo) {
